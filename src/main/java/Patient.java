@@ -24,5 +24,9 @@ public class Patient {
 	public String getPassword() {
 		return password;
 	}
+	
+	public boolean isPassword(String password) {
+		return this.password.equals(password);
+	}
 
 }

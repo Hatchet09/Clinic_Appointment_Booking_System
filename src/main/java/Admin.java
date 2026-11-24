@@ -23,4 +23,8 @@ public class Admin {
 		return password;
 	}
 	
+	public boolean isPassword(String password) {
+		return this.password.equals(password);
+	}
+	
 }

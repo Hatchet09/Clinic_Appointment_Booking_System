@@ -33,6 +33,11 @@ public class Doctor {
 		return password;
 	}
 	
+	//a way to check if the password is correct without exposing it
+	public boolean isPassword(String password) {
+		return this.password.equals(password);
+	}
+	
 	//checks whether the given day is a day the doctor works on where 1 is Monday and 7 is Sunday
 	public boolean worksOnDay(LocalDate day) {
 		return weeklySchedule[day.getDayOfWeek().getValue()-1];
