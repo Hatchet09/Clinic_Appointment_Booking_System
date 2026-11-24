@@ -1,3 +1,5 @@
+import java.time.LocalDate;
+import java.time.DayOfWeek;
 
 public class Doctor {
 	private int doctorId;
@@ -29,6 +31,11 @@ public class Doctor {
 	
 	public String getPassword() {
 		return password;
+	}
+	
+	//checks whether the given day is a day the doctor works on where 1 is Monday and 7 is Sunday
+	public boolean worksOnDay(LocalDate day) {
+		return weeklySchedule[day.getDayOfWeek().getValue()-1];
 	}
 	
 }
