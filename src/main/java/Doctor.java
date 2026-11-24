@@ -2,16 +2,16 @@
 public class Doctor {
 	int doctorID;
 	private String doctorName;
-	private String department;
+	private String specialty;	//note add structure for max of 10 later
 	private String password;
 	private boolean weeklySchedule[];	//determines whether doctor works on given day
 	
-	public Doctor(int docID, String docName, String password, String depart, boolean workDays[]) {
-		this.doctorID = docID;
-		this.doctorName = docName;
-		this.department = depart;
+	public Doctor(int doctorId, String doctorName, String password, String specialty, boolean workDays[]) {
+		this.doctorID = doctorId;
+		this.doctorName = doctorName;
+		this.specialty = specialty;
 		this.password = password;
-		this.weeklySchedule = workDays.clone();  //clones the memory values for the boolean array
+		this.weeklySchedule = workDays.clone();  //clones the memory values from the boolean array
 	}
 	
 	
