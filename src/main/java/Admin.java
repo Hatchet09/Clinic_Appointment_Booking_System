@@ -1,6 +1,6 @@
 
 public class Admin {
-	int adminId;
+	private int adminId;
 	private String adminName;
 	private String password;
 	
@@ -11,5 +11,16 @@ public class Admin {
 		
 	}
 	
+	public int getAdminId() {
+		return adminId;
+	}
+	
+	public String getAdminName() {
+		return adminName;
+	}
+	
+	public String getPassword() {
+		return password;
+	}
 	
 }

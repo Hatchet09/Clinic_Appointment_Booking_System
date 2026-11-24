@@ -1,7 +1,7 @@
 import java.time.LocalDate;
 
 public class Appointment {
-	int doctorId;
+	private int doctorId;
 	private int patientId;
 	private LocalDate appointmentDate;
 	private String time;
@@ -13,4 +13,21 @@ public class Appointment {
 		this.time = time;
 		
 	}
+	
+	public int getDoctorId() {
+		return doctorId;
+	}
+	
+	public int getPatientId() {
+		return patientId;
+	}
+	
+	public LocalDate getAppointmentDate() {
+		return appointmentDate;
+	}
+	
+	public String getTime() {
+		return time;
+	}
+	
 }

@@ -1,6 +1,6 @@
 
 public class Patient {
-	int patientId;
+	private int patientId;
 	private String patientName;
 	private String password;
 	
@@ -12,5 +12,17 @@ public class Patient {
 		
 	}
 	
+	
+	public int getPatientId() {
+		return patientId;
+	}
+	
+	public String getPatientName() {
+		return patientName;
+	}
+	
+	public String getPassword() {
+		return password;
+	}
 
 }
