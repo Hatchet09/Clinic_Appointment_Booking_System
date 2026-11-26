@@ -9,6 +9,7 @@ import java.nio.file.StandardOpenOption;
 import java.io.BufferedReader;
 import java.time.LocalDate;
 import java.time.chrono.Chronology;
+import java.util.stream.Stream;
 import javafx.application.Application;
 import javafx.event.EventHandler;
 import javafx.scene.control.DatePicker;
@@ -41,43 +42,59 @@ public class Main extends Application {
 	public static void main(String[] args) {
 		launch(args);
 	}
-	private Scene initializeAdmin(Stage primaryStage){
-		
-		DatePicker datePicker = new DatePicker(LocalDate.now());
-		Chronology date = datePicker.getChronology();
-		boolean rah = true;
-		if(rah == true) {
-			return registerView(primaryStage);
-		}
-		else {
-			return scheduleView(primaryStage);
-		}
-	}
+	//creates the admin view for schedule
 	private Scene scheduleView(Stage primaryStage) {
 		GridPane adminSetup = new GridPane();
+		String path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application";
 		Scene scene = new Scene(adminSetup);
-		ComboBox<String> docType = new ComboBox<>();
-		docType.getItems().addAll("Family Medicine", "Internal Medicine", "Pediatrics", "Gynecology", "Emergency Medicine", "Surgery", "Psychiatry", "Cardiology", "Dermatology", "Radiology");
-		docType.setPromptText("Choose a Specialty");
+		ComboBox<String> docNames = new ComboBox<>();
+		try (BufferedReader br = new BufferedReader(new FileReader(path + "\\doctorDetails.txt"))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] columns = line.split("\\t", -1);
+                	docNames.getItems().addAll(columns[1]);
+                }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+		docNames.setPromptText("Choose a Doctor");
 		Text text = new Text("Admin View");
 		Text spacer = new Text("  ");
 		ChoiceBox<String> viewType = new ChoiceBox<>();
 		viewType.getItems().addAll("Schedule", "Register");
-		viewType.setValue("Register");
+		viewType.setValue("Schedule");
 		viewType.setOnAction(_ -> {
 		    String selected = viewType.getValue();
-		    if (selected.equals("Schedule")) {
-		    	primaryStage.setScene(scheduleView(primaryStage));
+		    if (selected.equals("Register")) {
+		    	primaryStage.setScene(registerView(primaryStage));
 		    }
+		});
+		//here
+		DatePicker datePicker = new DatePicker(LocalDate.now());
+		datePicker.setOnAction(_ -> {
+		    LocalDate selected = datePicker.getValue();
+		    try (BufferedReader br = new BufferedReader(new FileReader(path + "\\appointments.txt"))) {
+	            String line;
+	            while ((line = br.readLine()) != null) {
+	                String[] columns = line.split("\\t", -1);
+	                	if(selected.toString().equals(columns[2])){
+	                		System.out.println(columns[2]);
+	                	}
+	            }
+	        } catch (IOException e) {
+	            e.printStackTrace();
+	        }
 		});
 		adminSetup.setMinSize(400, 200); 
 		adminSetup.setAlignment(Pos.CENTER);
 		adminSetup.add(text, 1, 0);
-	    adminSetup.add(docType, 3, 2);
-	    adminSetup.add(viewType, 4, 2);
+		adminSetup.add(spacer, 0, 4);
+	    adminSetup.add(docNames, 2, 2);
+	    adminSetup.add(viewType, 3, 1);
+	    adminSetup.add(datePicker, 2,3);
 		return scene;
-		
 	}
+	// creates the registration view for admin
 	private Scene registerView(Stage primaryStage) {
 		GridPane adminSetup = new GridPane();
 		Scene scene = new Scene(adminSetup);
@@ -88,6 +105,7 @@ public class Main extends Application {
 		TextField passField = new TextField();
 		Text text4 = new Text("Account Already Exsits");
 		Text text5 = new Text("Admin View");
+		Text text6 = new Text("Change View");
 		Text spacer = new Text("  ");
 		text4.setVisible(false);
 		ComboBox<String> docType = new ComboBox<>();
@@ -109,15 +127,13 @@ public class Main extends Application {
 		        docType.setDisable(true);
 		    }
 		});
+		
 		ChoiceBox<String> viewType = new ChoiceBox<>();
-		viewType.getItems().addAll("Schedule", "Register","Delete User");
+		viewType.getItems().addAll("Schedule", "Register");
 		viewType.setValue("Register");
 		viewType.setOnAction(_ -> {
 		    String selected = viewType.getValue();
 		    if (selected.equals("Schedule")) {
-		    	primaryStage.setScene(scheduleView(primaryStage));
-		    }
-		    if (selected.equals("Delete User")) {
 		    	primaryStage.setScene(scheduleView(primaryStage));
 		    }
 		});
@@ -147,6 +163,7 @@ public class Main extends Application {
 		}));
 		adminSetup.setMinSize(400, 200); 
 		adminSetup.setAlignment(Pos.CENTER);
+		adminSetup.add(viewType, 3, 1);
 		adminSetup.add(text5, 1, 0);
 		adminSetup.add(userType, 2, 1);
 		adminSetup.add(text1, 1, 2); 
@@ -154,11 +171,13 @@ public class Main extends Application {
 	    adminSetup.add(text2, 1, 3);
 	    adminSetup.add(text3, 1, 1);
 	    adminSetup.add(text4, 2, 5);
+	    adminSetup.add(text6, 3, 0);
 	    adminSetup.add(docType, 3, 2);
 	    adminSetup.add(passField, 2, 3);
 	    adminSetup.add(button1, 2, 4);
 	    return(scene);
 	}
+	//creates initial doctor view
 	private Scene initializeDoctor(Stage primaryStage){
 		GridPane docSetup = new GridPane();
 		Scene scene = new Scene(docSetup);
@@ -169,7 +188,7 @@ public class Main extends Application {
 		docSetup.add(datePicker, 0,6);
 		return scene;
 	}
-	
+	//creates initial patient view
 	private Scene initializePatient(Stage primaryStage){
 		GridPane patiSetup = new GridPane();
 		Scene scene = new Scene(patiSetup);
@@ -180,7 +199,7 @@ public class Main extends Application {
 		patiSetup.add(datePicker, 0,6);
 		return scene;
 	}
-	
+	//Initial login screen
 	private GridPane initializeLog(Stage primaryStage) {
 		GridPane logSetup = new GridPane();
 		Text text1 = new Text("Username");
@@ -216,7 +235,7 @@ public class Main extends Application {
 					   			primaryStage.setScene(initializeDoctor(primaryStage));
 					   			break;
 					   		case("Admin"):
-					   			primaryStage.setScene(initializeAdmin(primaryStage));
+					   			primaryStage.setScene(registerView(primaryStage));
 					   			break;
 					   }
 				   }
@@ -258,7 +277,7 @@ public class Main extends Application {
 	    logSetup.add(button1, 2, 3);
 		return logSetup;  
 	}
-	
+	//verifies the login information
 	private boolean login(String username, String password, String User) {
 		String path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application\\" + User.toLowerCase()+ "Details.txt";
 		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
@@ -274,6 +293,7 @@ public class Main extends Application {
         }
 		return false;
 	}
+	// confirms that when registering an account it has a distinct username
 	private boolean verify(String username ,String user){
 		String path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application\\" + user.toLowerCase()+ "Details.txt";
 		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
@@ -289,17 +309,16 @@ public class Main extends Application {
         }
 		return false;
 	}
-	
+	//prints to the file to save the information given when registering
 	private void register(String username, String password, String user, String specialty) {
-		
-		//Path filePath = Path.of(user.toLowerCase()+ "Details.txt");
 		Path filePath = FileSystems.getDefault().getPath("C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application", user.toLowerCase()+ "Details.txt");
-		try {
+		try (Stream<String> lines = Files.lines(filePath)) {
+			int num = Math.toIntExact(lines.count())+1;
 			if (user.equals("Doctor")){
-			Files.writeString(filePath,"\n\t"+username+"\t"+password+"\t"+specialty,StandardOpenOption.APPEND);
+			Files.writeString(filePath,"\n"+num+"\t"+username+"\t"+password+"\t"+specialty,StandardOpenOption.APPEND);
 			}
 			else {
-				Files.writeString(filePath,"\n\t"+username+"\t"+password ,StandardOpenOption.APPEND);
+				Files.writeString(filePath,"\n"+num+"\t"+username+"\t"+password ,StandardOpenOption.APPEND);
 			}
 		} catch (IOException e) {
             e.printStackTrace();
@@ -307,7 +326,3 @@ public class Main extends Application {
 		
 	}
 }
-	
-}
-
-
