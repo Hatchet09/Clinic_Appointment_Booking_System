@@ -1,0 +1,311 @@
+package application;
+	
+import java.io.FileReader;
+import java.io.IOException;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.io.BufferedReader;
+import java.time.LocalDate;
+import java.time.chrono.Chronology;
+import javafx.application.Application;
+import javafx.event.EventHandler;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.PasswordField;
+import javafx.geometry.Pos;
+import javafx.stage.Stage;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextField;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.GridPane;
+import javafx.scene.text.Text;
+
+
+public class Main extends Application {
+	@Override
+	public void start(Stage primaryStage) {
+		try {
+			Scene scene = new Scene(initializeLog(primaryStage));
+			scene.getStylesheets().add(getClass().getResource("application.css").toExternalForm());
+			primaryStage.setScene(scene);
+			primaryStage.show();
+		} catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+	
+	public static void main(String[] args) {
+		launch(args);
+	}
+	private Scene initializeAdmin(Stage primaryStage){
+		
+		DatePicker datePicker = new DatePicker(LocalDate.now());
+		Chronology date = datePicker.getChronology();
+		boolean rah = true;
+		if(rah == true) {
+			return registerView(primaryStage);
+		}
+		else {
+			return scheduleView(primaryStage);
+		}
+	}
+	private Scene scheduleView(Stage primaryStage) {
+		GridPane adminSetup = new GridPane();
+		Scene scene = new Scene(adminSetup);
+		ComboBox<String> docType = new ComboBox<>();
+		docType.getItems().addAll("Family Medicine", "Internal Medicine", "Pediatrics", "Gynecology", "Emergency Medicine", "Surgery", "Psychiatry", "Cardiology", "Dermatology", "Radiology");
+		docType.setPromptText("Choose a Specialty");
+		Text text = new Text("Admin View");
+		Text spacer = new Text("  ");
+		ChoiceBox<String> viewType = new ChoiceBox<>();
+		viewType.getItems().addAll("Schedule", "Register");
+		viewType.setValue("Register");
+		viewType.setOnAction(_ -> {
+		    String selected = viewType.getValue();
+		    if (selected.equals("Schedule")) {
+		    	primaryStage.setScene(scheduleView(primaryStage));
+		    }
+		});
+		adminSetup.setMinSize(400, 200); 
+		adminSetup.setAlignment(Pos.CENTER);
+		adminSetup.add(text, 1, 0);
+	    adminSetup.add(docType, 3, 2);
+	    adminSetup.add(viewType, 4, 2);
+		return scene;
+		
+	}
+	private Scene registerView(Stage primaryStage) {
+		GridPane adminSetup = new GridPane();
+		Scene scene = new Scene(adminSetup);
+		Text text1 = new Text("Username");
+		Text text2 = new Text("Password");
+		Text text3 = new Text("User");
+		TextField userField = new TextField();
+		TextField passField = new TextField();
+		Text text4 = new Text("Account Already Exsits");
+		Text text5 = new Text("Admin View");
+		Text spacer = new Text("  ");
+		text4.setVisible(false);
+		ComboBox<String> docType = new ComboBox<>();
+		docType.getItems().addAll("Family Medicine", "Internal Medicine", "Pediatrics", "Gynecology", "Emergency Medicine", "Surgery", "Psychiatry", "Cardiology", "Dermatology", "Radiology");
+		docType.setPromptText("Choose a Specialty");
+		docType.setVisible(false);
+		docType.setDisable(true);
+		ChoiceBox<String> userType = new ChoiceBox<>();
+		userType.getItems().addAll("Doctor", "Patient");
+		userType.setValue("Patient");
+		userType.setOnAction(_ -> {
+		    String selected = userType.getValue();
+		    if (selected.equals("Doctor")) {
+		    	docType.setVisible(true);
+		        docType.setDisable(false);
+		    } 
+		    else if (selected.equals("Patient")) {
+		    	docType.setVisible(false);
+		        docType.setDisable(true);
+		    }
+		});
+		ChoiceBox<String> viewType = new ChoiceBox<>();
+		viewType.getItems().addAll("Schedule", "Register","Delete User");
+		viewType.setValue("Register");
+		viewType.setOnAction(_ -> {
+		    String selected = viewType.getValue();
+		    if (selected.equals("Schedule")) {
+		    	primaryStage.setScene(scheduleView(primaryStage));
+		    }
+		    if (selected.equals("Delete User")) {
+		    	primaryStage.setScene(scheduleView(primaryStage));
+		    }
+		});
+		Button button1 = new Button ("Register");
+		button1.setOnMouseClicked((new EventHandler<MouseEvent>() { 
+			   public void handle(MouseEvent event) {
+				   if(userField.getText().equals("")||passField.getText().equals("")) {
+					   passField.setText("");
+					   userField.setText("");
+					   text4.setText("Please Enter Details");
+					   text4.setVisible(true);
+				   }
+				   else if (verify(userField.getText(),userType.getValue()) == true){
+					   passField.setText("");
+					   userField.setText("");
+					   text4.setText("Account Aleady Exsits");
+					   text4.setVisible(true);
+				   }
+				   else {
+					   register(userField.getText(),passField.getText(),userType.getValue(),docType.getValue() );
+					   passField.setText("");
+					   userField.setText("");
+					   
+					   
+				   }
+			   }
+		}));
+		adminSetup.setMinSize(400, 200); 
+		adminSetup.setAlignment(Pos.CENTER);
+		adminSetup.add(text5, 1, 0);
+		adminSetup.add(userType, 2, 1);
+		adminSetup.add(text1, 1, 2); 
+	    adminSetup.add(userField, 2, 2); 
+	    adminSetup.add(text2, 1, 3);
+	    adminSetup.add(text3, 1, 1);
+	    adminSetup.add(text4, 2, 5);
+	    adminSetup.add(docType, 3, 2);
+	    adminSetup.add(passField, 2, 3);
+	    adminSetup.add(button1, 2, 4);
+	    return(scene);
+	}
+	private Scene initializeDoctor(Stage primaryStage){
+		GridPane docSetup = new GridPane();
+		Scene scene = new Scene(docSetup);
+		DatePicker datePicker = new DatePicker(LocalDate.now());
+		Chronology date = datePicker.getChronology();
+		docSetup.setMinSize(400, 200); 
+		docSetup.setAlignment(Pos.TOP_CENTER);
+		docSetup.add(datePicker, 0,6);
+		return scene;
+	}
+	
+	private Scene initializePatient(Stage primaryStage){
+		GridPane patiSetup = new GridPane();
+		Scene scene = new Scene(patiSetup);
+		DatePicker datePicker = new DatePicker(LocalDate.now());
+		Chronology date = datePicker.getChronology();
+		patiSetup.setMinSize(400, 200); 
+		patiSetup.setAlignment(Pos.TOP_CENTER);
+		patiSetup.add(datePicker, 0,6);
+		return scene;
+	}
+	
+	private GridPane initializeLog(Stage primaryStage) {
+		GridPane logSetup = new GridPane();
+		Text text1 = new Text("Username");
+		Text text2 = new Text("Password");
+		Text text3 = new Text("User");
+		TextField userField = new TextField();
+		TextField passField1 = new PasswordField();
+		TextField passField2 = new TextField();
+		Text text4 = new Text("No Account Found, Please Try Again");
+		text4.setVisible(false);
+		ChoiceBox<String> userType = new ChoiceBox<>();
+		userType.getItems().addAll("Doctor", "Admin", "Patient");
+		userType.setValue("Patient");
+		passField2.setDisable(true);
+		passField2.setVisible(false);
+		Button button1 = new Button ("Login");
+		button1.setOnMouseClicked((new EventHandler<MouseEvent>() { 
+			   public void handle(MouseEvent event) {
+				   if(userField.getText().equals("")||passField1.getText().equals("")) {
+					   passField2.setText("");
+					   passField1.setText("");
+					   userField.setText("");
+					   text4.setVisible(true);
+				   }
+					   
+				   else if (login(userField.getText(),passField1.getText(), userType.getValue()) == true){
+					   String user = userType.getValue();
+					   switch(user){
+					   		case("Patient"):
+					   			primaryStage.setScene(initializePatient(primaryStage));
+					   			break;
+					   		case("Doctor"):
+					   			primaryStage.setScene(initializeDoctor(primaryStage));
+					   			break;
+					   		case("Admin"):
+					   			primaryStage.setScene(initializeAdmin(primaryStage));
+					   			break;
+					   }
+				   }
+				   else {
+					   passField2.setText("");
+					   passField1.setText("");
+					   userField.setText("");
+					   text4.setVisible(true);
+				   }
+			   }
+			}));
+		Button button2 = new Button("Show Password");
+		button2.setOnMousePressed((new EventHandler<MouseEvent>() { 
+			   public void handle(MouseEvent event) {
+				   passField2.setText(passField1.getText());
+				   passField2.setVisible(true);
+				   passField2.setDisable(false);
+				   passField1.setVisible(false);
+			   }
+		}));
+		button2.setOnMouseReleased((new EventHandler<MouseEvent>() { 
+			   public void handle(MouseEvent event) {
+				   passField2.setVisible(false);
+				   passField1.setVisible(true);
+				   passField2.setDisable(true);
+			   }
+		}));
+		logSetup.setMinSize(400, 200); 
+		logSetup.setAlignment(Pos.CENTER);
+		logSetup.add(text1, 1, 1); 
+	    logSetup.add(userField, 2, 1); 
+	    logSetup.add(text2, 1, 2);     
+	    logSetup.add(userType,2, 0);
+	    logSetup.add(text3, 1, 0);
+	    logSetup.add(text4, 2, 4);
+	    logSetup.add(passField1, 2, 2); 
+	    logSetup.add(passField2, 2, 2); 
+	    logSetup.add(button2, 3, 2);
+	    logSetup.add(button1, 2, 3);
+		return logSetup;  
+	}
+	
+	private boolean login(String username, String password, String User) {
+		String path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application\\" + User.toLowerCase()+ "Details.txt";
+		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] columns = line.split("\\t", -1);
+                if(username.equals(columns[1]) && password.equals(columns[2])) {
+                	return true;
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+		return false;
+	}
+	private boolean verify(String username ,String user){
+		String path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application\\" + user.toLowerCase()+ "Details.txt";
+		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] columns = line.split("\\t", -1);
+                if(username.equals(columns[1])) {
+                	return true;
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+		return false;
+	}
+	
+	private void register(String username, String password, String user, String specialty) {
+		
+		//Path filePath = Path.of(user.toLowerCase()+ "Details.txt");
+		Path filePath = FileSystems.getDefault().getPath("C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application", user.toLowerCase()+ "Details.txt");
+		try {
+			if (user.equals("Doctor")){
+			Files.writeString(filePath,"\n\t"+username+"\t"+password+"\t"+specialty,StandardOpenOption.APPEND);
+			}
+			else {
+				Files.writeString(filePath,"\n\t"+username+"\t"+password ,StandardOpenOption.APPEND);
+			}
+		} catch (IOException e) {
+            e.printStackTrace();
+        }
+		
+	}
+}
+
+
