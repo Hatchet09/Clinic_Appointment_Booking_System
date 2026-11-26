@@ -42,6 +42,7 @@ public class Main extends Application {
 	public static void main(String[] args) {
 		launch(args);
 	}
+	//creates the admin view for schedule
 	private Scene scheduleView(Stage primaryStage) {
 		GridPane adminSetup = new GridPane();
 		String path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application";
@@ -56,7 +57,6 @@ public class Main extends Application {
         } catch (IOException e) {
             e.printStackTrace();
         }
-		
 		docNames.setPromptText("Choose a Doctor");
 		Text text = new Text("Admin View");
 		Text spacer = new Text("  ");
@@ -69,16 +69,18 @@ public class Main extends Application {
 		    	primaryStage.setScene(registerView(primaryStage));
 		    }
 		});
+		//here
 		DatePicker datePicker = new DatePicker(LocalDate.now());
 		datePicker.setOnAction(_ -> {
-		    Chronology selected = datePicker.getChronology();
+		    LocalDate selected = datePicker.getValue();
 		    try (BufferedReader br = new BufferedReader(new FileReader(path + "\\appointments.txt"))) {
 	            String line;
 	            while ((line = br.readLine()) != null) {
 	                String[] columns = line.split("\\t", -1);
-	                	if(selected.toString() == columns[2]);
+	                	if(selected.toString().equals(columns[2])){
 	                		System.out.println(columns[2]);
-	                }
+	                	}
+	            }
 	        } catch (IOException e) {
 	            e.printStackTrace();
 	        }
@@ -92,7 +94,7 @@ public class Main extends Application {
 	    adminSetup.add(datePicker, 2,3);
 		return scene;
 	}
-	
+	// creates the registration view for admin
 	private Scene registerView(Stage primaryStage) {
 		GridPane adminSetup = new GridPane();
 		Scene scene = new Scene(adminSetup);
@@ -125,6 +127,7 @@ public class Main extends Application {
 		        docType.setDisable(true);
 		    }
 		});
+		
 		ChoiceBox<String> viewType = new ChoiceBox<>();
 		viewType.getItems().addAll("Schedule", "Register");
 		viewType.setValue("Register");
@@ -174,6 +177,7 @@ public class Main extends Application {
 	    adminSetup.add(button1, 2, 4);
 	    return(scene);
 	}
+	//creates initial doctor view
 	private Scene initializeDoctor(Stage primaryStage){
 		GridPane docSetup = new GridPane();
 		Scene scene = new Scene(docSetup);
@@ -184,7 +188,7 @@ public class Main extends Application {
 		docSetup.add(datePicker, 0,6);
 		return scene;
 	}
-	
+	//creates initial patient view
 	private Scene initializePatient(Stage primaryStage){
 		GridPane patiSetup = new GridPane();
 		Scene scene = new Scene(patiSetup);
@@ -195,7 +199,7 @@ public class Main extends Application {
 		patiSetup.add(datePicker, 0,6);
 		return scene;
 	}
-	
+	//Initial login screen
 	private GridPane initializeLog(Stage primaryStage) {
 		GridPane logSetup = new GridPane();
 		Text text1 = new Text("Username");
@@ -273,7 +277,7 @@ public class Main extends Application {
 	    logSetup.add(button1, 2, 3);
 		return logSetup;  
 	}
-	
+	//verifies the login information
 	private boolean login(String username, String password, String User) {
 		String path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application\\" + User.toLowerCase()+ "Details.txt";
 		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
@@ -289,6 +293,7 @@ public class Main extends Application {
         }
 		return false;
 	}
+	// confirms that when registering an account it has a distinct username
 	private boolean verify(String username ,String user){
 		String path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application\\" + user.toLowerCase()+ "Details.txt";
 		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
@@ -304,7 +309,7 @@ public class Main extends Application {
         }
 		return false;
 	}
-	
+	//prints to the file to save the information given when registering
 	private void register(String username, String password, String user, String specialty) {
 		Path filePath = FileSystems.getDefault().getPath("C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application", user.toLowerCase()+ "Details.txt");
 		try (Stream<String> lines = Files.lines(filePath)) {
