@@ -10,7 +10,6 @@ import java.io.BufferedReader;
 import java.time.LocalDate;
 import java.time.chrono.Chronology;
 import java.util.stream.Stream;
-
 import javafx.application.Application;
 import javafx.event.EventHandler;
 import javafx.scene.control.DatePicker;
@@ -43,24 +42,22 @@ public class Main extends Application {
 	public static void main(String[] args) {
 		launch(args);
 	}
-	private Scene initializeAdmin(Stage primaryStage){
-		
-		DatePicker datePicker = new DatePicker(LocalDate.now());
-		Chronology date = datePicker.getChronology();
-		boolean rah = true;
-		if(rah == true) {
-			return registerView(primaryStage);
-		}
-		else {
-			return scheduleView(primaryStage);
-		}
-	}
 	private Scene scheduleView(Stage primaryStage) {
 		GridPane adminSetup = new GridPane();
+		String path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application";
 		Scene scene = new Scene(adminSetup);
-		ComboBox<String> docType = new ComboBox<>();
-		docType.getItems().addAll("Family Medicine", "Internal Medicine", "Pediatrics", "Gynecology", "Emergency Medicine", "Surgery", "Psychiatry", "Cardiology", "Dermatology", "Radiology");
-		docType.setPromptText("Choose a Specialty");
+		ComboBox<String> docNames = new ComboBox<>();
+		try (BufferedReader br = new BufferedReader(new FileReader(path + "\\doctorDetails.txt"))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] columns = line.split("\\t", -1);
+                	docNames.getItems().addAll(columns[1]);
+                }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+		
+		docNames.setPromptText("Choose a Doctor");
 		Text text = new Text("Admin View");
 		Text spacer = new Text("  ");
 		ChoiceBox<String> viewType = new ChoiceBox<>();
@@ -72,14 +69,30 @@ public class Main extends Application {
 		    	primaryStage.setScene(registerView(primaryStage));
 		    }
 		});
+		DatePicker datePicker = new DatePicker(LocalDate.now());
+		datePicker.setOnAction(_ -> {
+		    Chronology selected = datePicker.getChronology();
+		    try (BufferedReader br = new BufferedReader(new FileReader(path + "\\appointments.txt"))) {
+	            String line;
+	            while ((line = br.readLine()) != null) {
+	                String[] columns = line.split("\\t", -1);
+	                	if(selected.toString() == columns[2]);
+	                		System.out.println(columns[2]);
+	                }
+	        } catch (IOException e) {
+	            e.printStackTrace();
+	        }
+		});
 		adminSetup.setMinSize(400, 200); 
 		adminSetup.setAlignment(Pos.CENTER);
 		adminSetup.add(text, 1, 0);
-	    adminSetup.add(docType, 3, 2);
-	    adminSetup.add(viewType, 3, 2);
+		adminSetup.add(spacer, 0, 4);
+	    adminSetup.add(docNames, 2, 2);
+	    adminSetup.add(viewType, 3, 1);
+	    adminSetup.add(datePicker, 2,3);
 		return scene;
-		
 	}
+	
 	private Scene registerView(Stage primaryStage) {
 		GridPane adminSetup = new GridPane();
 		Scene scene = new Scene(adminSetup);
@@ -218,7 +231,7 @@ public class Main extends Application {
 					   			primaryStage.setScene(initializeDoctor(primaryStage));
 					   			break;
 					   		case("Admin"):
-					   			primaryStage.setScene(initializeAdmin(primaryStage));
+					   			primaryStage.setScene(registerView(primaryStage));
 					   			break;
 					   }
 				   }
