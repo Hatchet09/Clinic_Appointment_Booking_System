@@ -1,0 +1,10 @@
+# Ignore Maven build output
+target/
+
+# Ignore compiled Java files
+*.class
+
+# Ignore Eclipse Files
+.classpath
+.project
+.settings/
