@@ -1,4 +1,4 @@
-package application;
+
 	
 import java.io.FileReader;
 import java.io.IOException;
@@ -64,7 +64,7 @@ public class Main extends Application {
 		ChoiceBox<String> viewType = new ChoiceBox<>();
 		viewType.getItems().addAll("Schedule", "Register");
 		viewType.setValue("Register");
-		viewType.setOnAction(_ -> {
+		viewType.setOnAction(action -> {
 		    String selected = viewType.getValue();
 		    if (selected.equals("Schedule")) {
 		    	primaryStage.setScene(scheduleView(primaryStage));
@@ -98,7 +98,7 @@ public class Main extends Application {
 		ChoiceBox<String> userType = new ChoiceBox<>();
 		userType.getItems().addAll("Doctor", "Patient");
 		userType.setValue("Patient");
-		userType.setOnAction(_ -> {
+		userType.setOnAction(action -> {
 		    String selected = userType.getValue();
 		    if (selected.equals("Doctor")) {
 		    	docType.setVisible(true);
@@ -112,7 +112,7 @@ public class Main extends Application {
 		ChoiceBox<String> viewType = new ChoiceBox<>();
 		viewType.getItems().addAll("Schedule", "Register","Delete User");
 		viewType.setValue("Register");
-		viewType.setOnAction(_ -> {
+		viewType.setOnAction(action -> {
 		    String selected = viewType.getValue();
 		    if (selected.equals("Schedule")) {
 		    	primaryStage.setScene(scheduleView(primaryStage));
@@ -306,8 +306,6 @@ public class Main extends Application {
         }
 		
 	}
-}
-	
 }
 
 
