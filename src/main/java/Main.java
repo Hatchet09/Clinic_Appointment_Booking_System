@@ -27,9 +27,10 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 
 
-public abstract class Main extends Application {
-	String Path = "\"C:\\\\Users\\\\ahh\\\\eclipse\\\\workspace\\\\3220\\\\src\\\\application\"";
-	public void start(Stage primaryStage,String Path) {
+public class Main extends Application {
+	@Override
+	public void start(Stage primaryStage) {
+		String Path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application\\";
 		try {
 			Scene scene = new Scene(initializeLog(primaryStage,Path));
 			scene.getStylesheets().add(getClass().getResource("application.css").toExternalForm());
@@ -41,6 +42,7 @@ public abstract class Main extends Application {
 	}
 	
 	public static void main(String[] args) {
+		
 		launch(args);
 	}
 	//creates the admin view for schedule
