@@ -16,6 +16,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.event.EventHandler;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.ListView;
 import javafx.scene.control.PasswordField;
@@ -271,29 +272,11 @@ public class Main extends Application {
 	//View upcoming and past appointments
 	//Cancel an upcoming appointment
 	
-	private Scene initializePatient(Stage primaryStage,String Path){
-		GridPane patiSetup = new GridPane();
-		Scene scene = new Scene(patiSetup);
-		DatePicker datePicker = new DatePicker(LocalDate.now());
-		Chronology date = datePicker.getChronology();
-		
-		//adds a logout button to return to login screen
-		Button logoutButton = new Button ("Logout");
-		logoutButton.setOnMouseClicked((new EventHandler<MouseEvent>() {
-
-			@Override
-			public void handle(MouseEvent event) {
-				primaryStage.setScene(initializeLog(primaryStage,Path));
-				
-			}
-		}));
-		
-		patiSetup.setMinSize(400, 200); 
-		patiSetup.setAlignment(Pos.TOP_CENTER);
-		patiSetup.add(datePicker, 3,3);
-		patiSetup.add(logoutButton, 0, 6);
-		
-		return scene;
+	private Scene initializePatient(Stage primaryStage,String Path,int patientId){
+		//the patient screen itself lives in PatientView.java
+		return PatientView.dashboard(primaryStage, Path, patientId,
+				() -> doctorSelect(primaryStage, Path, patientId),
+				() -> initializeLog(primaryStage, Path));
 	}
 	
 	
@@ -379,16 +362,24 @@ public class Main extends Application {
 		Button selectDoc = new Button("Confirm");
 		selectDoc.setOnMouseClicked((new EventHandler<MouseEvent>() {
 			public void handle (MouseEvent event) {
-				String[] selectedDoctor = doctors.getSelectionModel().getSelectedItem().split("\t", -1);
-				int docId = Integer.parseInt(selectedDoctor[0].trim());
+				String selected = doctors.getSelectionModel().getSelectedItem();
 				
-				if(selectedDoctor[1] == null) {
+				if(selected == null) {
 					validDoctor.setVisible(true);
 				
 				} else {
+					int docId = Integer.parseInt(selected.split("\t", -1)[0].trim());
 					primaryStage.setScene(appointmentSelect(primaryStage, Path, docId, patientId));
 					
 				}
+			}
+		}));
+		
+		//returns to the patient home screen
+		Button backButton = new Button("Back");
+		backButton.setOnMouseClicked((new EventHandler<MouseEvent>() {
+			public void handle (MouseEvent event) {
+				primaryStage.setScene(initializePatient(primaryStage, Path, patientId));
 			}
 		}));
 		
@@ -399,6 +390,7 @@ public class Main extends Application {
 		viewDoctors.add(docLabel,0, 1);
 		viewDoctors.add(selectDoc, 3, 6);
 		viewDoctors.add(validDoctor, 4, 6);
+		viewDoctors.add(backButton, 0, 6);
 		
 		
 		return scene;
@@ -410,79 +402,68 @@ public class Main extends Application {
 		GridPane viewTimes = new GridPane();
 		Scene scene = new Scene(viewTimes);
 		DatePicker datePicker = new DatePicker(LocalDate.now());
-		ObjectProperty<LocalDate> curDate = new SimpleObjectProperty<>(datePicker.getValue());
+		//dates in the past cannot be picked
+		datePicker.setDayCellFactory(_ -> new DateCell() {
+			@Override
+			public void updateItem(LocalDate item, boolean empty) {
+				super.updateItem(item, empty);
+				setDisable(empty || item.isBefore(LocalDate.now()));
+			}
+		});
 		String[] times = {"8:00am", "8:30am", "9:00am", "9:30am", "10:00am", "10:30am", "11:00am", "11:30am", "12:00pm", "12:30pm", "1:00pm", "1:30pm", "2:00pm", "2:30pm", "3:00pm", "3:30pm", "4:00pm"};
+		Text message = new Text("");
 		
 		ListView<String> appointments = new ListView<>();
 		appointments.setMaxSize(200, 200);
-		appointments.getItems().addAll(times);
-		
-		try (BufferedReader reader = new BufferedReader(new FileReader(Path + "appointmentDetails.txt"))) {
-			
-	        String line;
-
-	        while ((line = reader.readLine()) != null) {
-
-	        	//-1 in line.split() sets the size of the array to be positive
-	            String[] columns = line.split("\t", -1);
-	            
-	            String date = columns[2];
-	            String time = columns[3];
-	            
-	            if (date.equals(curDate.toString())) {
-	            	appointments.getItems().remove(time);
-	            }
-	        }
-	        
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-		
 		//sets it so that only one item can be selected from the list view at a time
 		appointments.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
 		
-		datePicker.setOnAction(_ -> {
-			LocalDate newDate = datePicker.getValue();
-			
-			if (newDate.equals(curDate)) {
-				appointments.getItems().clear();
-				appointments.getItems().addAll(times);
-				
-				try (BufferedReader reader = new BufferedReader(new FileReader(Path + "appointmentDetails.txt"))) {
-					
-			        String line;
-		
-			        while ((line = reader.readLine()) != null) {
-		
-			        	//-1 in line.split() sets the size of the array to be positive
-			            String[] columns = line.split("\t", -1);
-			            
-			            String date = columns[2];
-			            String time = columns[3];
-			            
-			            if (date.equals(newDate.toString())) {
-			            	appointments.getItems().remove(time);
-			            }
-			        }
-			        
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
+		//shows every time slot except the ones this doctor already has booked on the chosen date
+		Runnable refresh = () -> {
+			LocalDate date = datePicker.getValue();
+			appointments.getItems().setAll(times);
+			if (date != null) {
+				appointments.getItems().removeAll(PatientView.bookedTimes(Path, docId, date));
 			}
-		});
+		};
+		refresh.run();
+		datePicker.setOnAction(_ -> refresh.run());
 		
 		
 		Button selectTime = new Button("Confirm");
-		/*selectTime.setOnMouseClicked((new EventHandler<MouseEvent>() {
+		selectTime.setOnMouseClicked((new EventHandler<MouseEvent>() {
 			public void handle (MouseEvent event) {
+				String time = appointments.getSelectionModel().getSelectedItem();
+				LocalDate date = datePicker.getValue();
+				
+				if (time == null || date == null) {
+					message.setText("Please choose a date and a time");
+				}
+				else if (PatientView.bookAppointment(Path, docId, patientId, date, time)) {
+					//booked, go back to the patient home screen where it now shows up
+					primaryStage.setScene(initializePatient(primaryStage, Path, patientId));
+				}
+				else {
+					message.setText("That time is no longer available");
+					refresh.run();
+				}
+			}
 		}));
-		finish button later
-		*/
+		
+		//returns to the doctor list
+		Button backButton = new Button("Back");
+		backButton.setOnMouseClicked((new EventHandler<MouseEvent>() {
+			public void handle (MouseEvent event) {
+				primaryStage.setScene(doctorSelect(primaryStage, Path, patientId));
+			}
+		}));
 		
 
 		viewTimes.add(datePicker, 0, 0);
 		viewTimes.add(appointments, 2, 2);
 		viewTimes.add(selectTime, 3, 6);
+		viewTimes.add(message, 2, 6);
+		viewTimes.add(backButton, 0, 6);
 		
 		return scene;
 	}
@@ -521,8 +502,7 @@ public class Main extends Application {
 					   String user = userType.getValue();
 					   switch(user){
 					   		case("Patient"):
-//note I adjusted this function for doctor select so it needs to have the patientId input, there is no implementation to give it such information
-					   			primaryStage.setScene(doctorSelect(primaryStage,Path,1));	
+					   			primaryStage.setScene(initializePatient(primaryStage,Path,getUserId(userField.getText(),"Patient",Path)));
 					   			break;
 					   		case("Doctor"):
 					   			primaryStage.setScene(initializeDoctor(primaryStage,Path));
@@ -571,6 +551,24 @@ public class Main extends Application {
 	    logSetup.add(button2, 3, 2);
 	    logSetup.add(button1, 2, 3);
 		return scene;  
+	}
+	
+	
+	//finds the id (first column) of the account with this username, -1 if there is none
+	private int getUserId(String username, String user, String Path) {
+		String path = Path + user.toLowerCase()+ "Details.txt";
+		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] columns = line.split("\\t", -1);
+                if(username.equals(columns[1])) {
+                	return Integer.parseInt(columns[0].trim());
+                }
+            }
+        } catch (IOException | NumberFormatException e) {
+            e.printStackTrace();
+        }
+		return -1;
 	}
 	
 	
