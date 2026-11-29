@@ -36,7 +36,7 @@ import javafx.scene.text.Text;
 public class Main extends Application {
 	@Override
 	public void start(Stage primaryStage) {
-		String Path = "C:\\Users\\jackt\\Documents\\Programs\\eclipse-workspace\\client-booking-system\\data\\";
+		String Path = "data/";
 		try {
 			Scene scene = initializeLog(primaryStage,Path);
 			scene.getStylesheets().add(getClass().getResource("application.css").toExternalForm());
@@ -65,7 +65,7 @@ public class Main extends Application {
 		
 		
 		ComboBox<String> docNames = new ComboBox<>();
-		try (BufferedReader br = new BufferedReader(new FileReader(Path + "\\doctorDetails.txt"))) {
+		try (BufferedReader br = new BufferedReader(new FileReader(Path + "doctorDetails.txt"))) {
             String line;
 
             while ((line = br.readLine()) != null) {
@@ -99,7 +99,7 @@ public class Main extends Application {
 		DatePicker datePicker = new DatePicker(LocalDate.now());
 		datePicker.setOnAction(_ -> {
 		    LocalDate selected = datePicker.getValue();
-		    try (BufferedReader br = new BufferedReader(new FileReader(Path + "\\appointments.txt"))) {
+		    try (BufferedReader br = new BufferedReader(new FileReader(Path + "appointments.txt"))) {
 	            String line;
 	            appointments.getItems().clear();
 	            while ((line = br.readLine()) != null) {
@@ -255,15 +255,10 @@ public class Main extends Application {
 	
 	//creates initial doctor view
 	//View their daily and weekly schedule and Consult patient details for an upcoming appointment
-	private Scene initializeDoctor(Stage primaryStage,String Path){
-		GridPane docSetup = new GridPane();
-		Scene scene = new Scene(docSetup);
-		DatePicker datePicker = new DatePicker(LocalDate.now());
-		Chronology date = datePicker.getChronology();
-		docSetup.setMinSize(400, 200); 
-		docSetup.setAlignment(Pos.TOP_CENTER);
-		docSetup.add(datePicker, 0,6);
-		return scene;
+	private Scene initializeDoctor(Stage primaryStage, String Path, String username) {
+	    return DoctorDashboard.create(Path, username, () ->
+	        primaryStage.setScene(initializeLog(primaryStage, Path))
+	    );
 	}
 	//creates initial patient view
 	//Register and manage their personal profile
@@ -505,7 +500,7 @@ public class Main extends Application {
 					   			primaryStage.setScene(initializePatient(primaryStage,Path,getUserId(userField.getText(),"Patient",Path)));
 					   			break;
 					   		case("Doctor"):
-					   			primaryStage.setScene(initializeDoctor(primaryStage,Path));
+					   			primaryStage.setScene(initializeDoctor(primaryStage, Path, userField.getText()));
 					   			break;
 					   		case("Admin"):
 					   			primaryStage.setScene(registerView(primaryStage,Path));
@@ -560,8 +555,8 @@ public class Main extends Application {
 		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
             String line;
             while ((line = br.readLine()) != null) {
-                String[] columns = line.split("\\t", -1);
-                if(username.equals(columns[1])) {
+                String[] columns = line.trim().split("\\t+| {2,}");
+                if(columns.length >= 2 && username.equals(columns[1].trim())) {
                 	return Integer.parseInt(columns[0].trim());
                 }
             }
@@ -578,8 +573,13 @@ public class Main extends Application {
 		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
             String line;
             while ((line = br.readLine()) != null) {
-                String[] columns = line.split("\\t", -1);
-                if(username.equals(columns[1]) && password.equals(columns[2])) {
+            	String[] columns = line.trim().split("\\t+| {2,}");
+
+            	if(columns.length < 3) {
+            	    continue;
+            	}
+
+            	if(username.equals(columns[1].trim()) && password.equals(columns[2].trim())) {
                 	return true;
                 }
             }
@@ -596,9 +596,14 @@ public class Main extends Application {
 		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
             String line;
             while ((line = br.readLine()) != null) {
-                String[] columns = line.split("\\t", -1);
-                if(username.equals(columns[1])) {
-                	return true;
+                String[] columns = line.trim().split("\\t+| {2,}");
+
+                if (columns.length < 2) {
+                    continue;
+                }
+
+                if (username.equals(columns[1].trim())) {
+                    return true;
                 }
             }
         } catch (IOException e) {
