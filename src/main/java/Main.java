@@ -521,7 +521,8 @@ public class Main extends Application {
 					   String user = userType.getValue();
 					   switch(user){
 					   		case("Patient"):
-					   			primaryStage.setScene(doctorSelect(primaryStage,Path));
+//note I adjusted this function for doctor select so it needs to have the patientId input, there is no implementation to give it such information
+					   			primaryStage.setScene(doctorSelect(primaryStage,Path,1));	
 					   			break;
 					   		case("Doctor"):
 					   			primaryStage.setScene(initializeDoctor(primaryStage,Path));
