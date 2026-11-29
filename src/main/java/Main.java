@@ -11,10 +11,15 @@ import java.time.LocalDate;
 import java.time.chrono.Chronology;
 import java.util.stream.Stream;
 import javafx.application.Application;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.event.EventHandler;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.ListView;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.SelectionMode;
 import javafx.geometry.Pos;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
@@ -115,7 +120,7 @@ public class Main extends Application {
 		});
 		
 		
-		//returns to previous page
+		//logs out of admin
 		Button logoutButton = new Button("Logout");
 		logoutButton.setOnMouseClicked((new EventHandler<MouseEvent>() {
 
@@ -271,9 +276,214 @@ public class Main extends Application {
 		Scene scene = new Scene(patiSetup);
 		DatePicker datePicker = new DatePicker(LocalDate.now());
 		Chronology date = datePicker.getChronology();
+		
+		//adds a logout button to return to login screen
+		Button logoutButton = new Button ("Logout");
+		logoutButton.setOnMouseClicked((new EventHandler<MouseEvent>() {
+
+			@Override
+			public void handle(MouseEvent event) {
+				primaryStage.setScene(initializeLog(primaryStage,Path));
+				
+			}
+		}));
+		
 		patiSetup.setMinSize(400, 200); 
 		patiSetup.setAlignment(Pos.TOP_CENTER);
-		patiSetup.add(datePicker, 0,6);
+		patiSetup.add(datePicker, 3,3);
+		patiSetup.add(logoutButton, 0, 6);
+		
+		return scene;
+	}
+	
+	
+	private Scene doctorSelect(Stage primaryStage, String Path, int patientId) {
+		GridPane viewDoctors = new GridPane();
+		Scene scene = new Scene(viewDoctors);
+		Text docLabel = new Text("Specialty");
+		Text validDoctor = new Text("No Doctor Selected");
+		validDoctor.setVisible(false);
+		
+		ChoiceBox<String> docType = new ChoiceBox<>();
+		docType.getItems().addAll("Family Medicine", "Internal Medicine", "Pediatrics", "Gynecology", "Emergency Medicine", "Surgery", "Psychiatry", "Cardiology", "Dermatology", "Radiology");
+		docType.setValue("Family Medicine");
+		//creates a string object that can be changed in lambda functions unlike a normal variable
+		StringProperty curType = new SimpleStringProperty("Family Medicine");
+		
+		ListView<String> doctors = new ListView<>();
+		doctors.setMaxSize(200, 200);
+		//sets it so that only one item can be selected from the list view at a time
+		doctors.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+		
+		try (BufferedReader reader = new BufferedReader(new FileReader(Path + "doctorDetails.txt"))) {
+			doctors.getItems().clear();
+			
+	        String line;
+	        String type = docType.getValue();
+
+	        while ((line = reader.readLine()) != null) {
+
+	        	//-1 in line.split() sets the size of the array to be positive
+	            String[] columns = line.split("\t", -1);
+
+	            String docId = columns[0];
+	            String docName = columns[1];
+	            String docSpecialty = columns[3];
+	            
+	            if (docSpecialty.equals(type)) {
+	            	doctors.getItems().add(docId + "\t" + docName);
+	            }
+	        }
+	        
+		} catch (IOException e) {
+			 e.printStackTrace();
+		}
+		
+		
+		//resets names in doctors when docType is changed
+		docType.setOnAction(_ -> {
+			String newType = docType.getValue();
+			
+			if (!newType.equals(curType.get())) {
+				
+				try (BufferedReader reader = new BufferedReader(new FileReader(Path + "doctorDetails.txt"))) {
+					doctors.getItems().clear();
+					
+			        String line;
+			        String type = docType.getValue();
+	
+			        while ((line = reader.readLine()) != null) {
+	
+			        	//-1 in line.split() sets the size of the array to be positive
+			            String[] columns = line.split("\t", -1);
+	
+			            String docId = columns[0];
+			            String docName = columns[1];
+			            String docSpecialty = columns[3];
+			            
+			            if (docSpecialty.equals(type)) {
+			            	doctors.getItems().add(docId + "\t" + docName);
+			            }
+			            
+			        }
+			        curType.set(newType);
+			        
+				} catch (IOException e) {
+						e.printStackTrace();
+				}
+				
+			}
+		});
+		
+		
+		Button selectDoc = new Button("Confirm");
+		selectDoc.setOnMouseClicked((new EventHandler<MouseEvent>() {
+			public void handle (MouseEvent event) {
+				String[] selectedDoctor = doctors.getSelectionModel().getSelectedItem().split("\t", -1);
+				int docId = Integer.parseInt(selectedDoctor[0].trim());
+				
+				if(selectedDoctor[1] == null) {
+					validDoctor.setVisible(true);
+				
+				} else {
+					primaryStage.setScene(appointmentSelect(primaryStage, Path, docId, patientId));
+					
+				}
+			}
+		}));
+		
+		
+		
+		viewDoctors.add(docType, 1, 1);
+		viewDoctors.add(doctors, 2, 2);
+		viewDoctors.add(docLabel,0, 1);
+		viewDoctors.add(selectDoc, 3, 6);
+		viewDoctors.add(validDoctor, 4, 6);
+		
+		
+		return scene;
+		
+	}
+	
+			
+	private Scene appointmentSelect(Stage primaryStage, String Path, int docId, int patientId) {
+		GridPane viewTimes = new GridPane();
+		Scene scene = new Scene(viewTimes);
+		DatePicker datePicker = new DatePicker(LocalDate.now());
+		ObjectProperty<LocalDate> curDate = new SimpleObjectProperty<>(datePicker.getValue());
+		String[] times = {"8:00am", "8:30am", "9:00am", "9:30am", "10:00am", "10:30am", "11:00am", "11:30am", "12:00pm", "12:30pm", "1:00pm", "1:30pm", "2:00pm", "2:30pm", "3:00pm", "3:30pm", "4:00pm"};
+		
+		ListView<String> appointments = new ListView<>();
+		appointments.setMaxSize(200, 200);
+		appointments.getItems().addAll(times);
+		
+		try (BufferedReader reader = new BufferedReader(new FileReader(Path + "appointmentDetails.txt"))) {
+			
+	        String line;
+
+	        while ((line = reader.readLine()) != null) {
+
+	        	//-1 in line.split() sets the size of the array to be positive
+	            String[] columns = line.split("\t", -1);
+	            
+	            String date = columns[2];
+	            String time = columns[3];
+	            
+	            if (date.equals(curDate.toString())) {
+	            	appointments.getItems().remove(time);
+	            }
+	        }
+	        
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		//sets it so that only one item can be selected from the list view at a time
+		appointments.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+		
+		datePicker.setOnAction(_ -> {
+			LocalDate newDate = datePicker.getValue();
+			
+			if (newDate.equals(curDate)) {
+				appointments.getItems().clear();
+				appointments.getItems().addAll(times);
+				
+				try (BufferedReader reader = new BufferedReader(new FileReader(Path + "appointmentDetails.txt"))) {
+					
+			        String line;
+		
+			        while ((line = reader.readLine()) != null) {
+		
+			        	//-1 in line.split() sets the size of the array to be positive
+			            String[] columns = line.split("\t", -1);
+			            
+			            String date = columns[2];
+			            String time = columns[3];
+			            
+			            if (date.equals(newDate.toString())) {
+			            	appointments.getItems().remove(time);
+			            }
+			        }
+			        
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+		});
+		
+		
+		Button selectTime = new Button("Confirm");
+		/*selectTime.setOnMouseClicked((new EventHandler<MouseEvent>() {
+			public void handle (MouseEvent event) {
+		}));
+		finish button later
+		*/
+		
+
+		viewTimes.add(datePicker, 0, 0);
+		viewTimes.add(appointments, 2, 2);
+		viewTimes.add(selectTime, 3, 6);
+		
 		return scene;
 	}
 	
@@ -311,7 +521,7 @@ public class Main extends Application {
 					   String user = userType.getValue();
 					   switch(user){
 					   		case("Patient"):
-					   			primaryStage.setScene(initializePatient(primaryStage,Path));
+					   			primaryStage.setScene(doctorSelect(primaryStage,Path));
 					   			break;
 					   		case("Doctor"):
 					   			primaryStage.setScene(initializeDoctor(primaryStage,Path));
