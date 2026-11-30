@@ -49,6 +49,7 @@ public class PatientView {
 	private static final String PATIENT_FILE = "patientDetails.txt";
 	private static final String DOCTOR_FILE = "doctorDetails.txt";
 	private static final String APPOINTMENT_FILE = "appointments.txt";
+	private static final int MAX_APPOINTMENTS = 2000; //max appointment
 
 	private static final DateTimeFormatter TIME_FORMAT = new DateTimeFormatterBuilder()
 			.parseCaseInsensitive()
@@ -382,8 +383,10 @@ public class PatientView {
 				String time = appointments.getSelectionModel().getSelectedItem();
 				LocalDate date = datePicker.getValue();
 				
-				if (bookAppointment(Path, docId, patientId, date, time)) {
-					//booked, go back to the patient home screen where it now shows up
+				if (readRows(Path + APPOINTMENT_FILE).size() >= MAX_APPOINTMENTS) {
+					new Alert(AlertType.WARNING, "Maximum of 2000 appointments reached.").showAndWait();
+				} else if (bookAppointment(Path, docId, patientId, date, time)) {
+					//booked go back to the patient home screen where it now shows up
 					primaryStage.setScene(backScene.get());
 				}
 			}
