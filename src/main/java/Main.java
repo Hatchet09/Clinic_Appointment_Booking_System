@@ -253,18 +253,7 @@ public class Main extends Application {
 	        primaryStage.setScene(initializeLog(primaryStage, Path))
 	    );
 	}
-	//creates initial patient view
-	//Register and manage their personal profile
-	//Browse available doctors by specialty
-	//Book an appointment at an available time slot
-	//View upcoming and past appointments
-	//Cancel an upcoming appointment
 	
-	private Scene initializePatient(Stage primaryStage,String Path,int patientId){
-		//the patient screen itself lives in PatientView.java
-		return PatientView.dashboard(primaryStage, Path, patientId,
-				() -> initializeLog(primaryStage, Path));
-	}
 	
 	
 	//Initial login screen
@@ -300,7 +289,8 @@ public class Main extends Application {
 					   String user = userType.getValue();
 					   switch(user){
 					   		case("Patient"):
-					   			primaryStage.setScene(initializePatient(primaryStage,Path,getUserId(userField.getText(),"Patient",Path)));
+					   			primaryStage.setScene(PatientView.dashboard(primaryStage, Path, getUserId(userField.getText(), "Patient", Path),
+					   					() -> initializeLog(primaryStage, Path)));
 					   			break;
 					   		case("Doctor"):
 					   			primaryStage.setScene(initializeDoctor(primaryStage, Path, userField.getText()));
