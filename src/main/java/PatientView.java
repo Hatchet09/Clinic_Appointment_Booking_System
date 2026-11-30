@@ -1,3 +1,5 @@
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -14,13 +16,20 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.DateCell;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.PasswordField;
@@ -51,8 +60,7 @@ public class PatientView {
 
 	//the patient home screen shown after logging in
 	//bookScene gives the doctor select screen and logoutScene gives the login screen
-	public static Scene dashboard(Stage primaryStage, String Path, int patientId,
-			Supplier<Scene> bookScene, Supplier<Scene> logoutScene) {
+	public static Scene dashboard(Stage primaryStage, String Path, int patientId, Supplier<Scene> logoutScene) {
 
 		GridPane grid = new GridPane();
 		grid.setHgap(15);
@@ -104,7 +112,8 @@ public class PatientView {
 		refresh.run();
 
 		Button bookButton = new Button("Book Appointment");
-		bookButton.setOnAction(_ -> primaryStage.setScene(bookScene.get()));
+		bookButton.setOnAction(_ -> primaryStage.setScene(doctorSelect(primaryStage, Path, patientId, 
+									() -> dashboard(primaryStage, Path, patientId, logoutScene))));
 
 		Button cancelButton = new Button("Cancel Selected Appointment");
 		cancelButton.disableProperty().bind(upcoming.getSelectionModel().selectedItemProperty().isNull());
@@ -130,7 +139,7 @@ public class PatientView {
 
 		Button profileButton = new Button("My Profile");
 		profileButton.setOnAction(_ -> primaryStage.setScene(profileScene(primaryStage, Path, patientId,
-				() -> dashboard(primaryStage, Path, patientId, bookScene, logoutScene))));
+				() -> dashboard(primaryStage, Path, patientId, logoutScene))));
 
 		Button logoutButton = new Button("Logout");
 		logoutButton.setOnAction(_ -> primaryStage.setScene(logoutScene.get()));
@@ -200,6 +209,196 @@ public class PatientView {
 
 		return scene;
 	}
+	
+	
+	private static Scene doctorSelect(Stage primaryStage, String Path, int patientId, Supplier<Scene> backScene) {
+		GridPane viewDoctors = new GridPane();
+		Scene scene = new Scene(viewDoctors);
+		Text docLabel = new Text("Specialty");
+		Text validDoctor = new Text("No Doctor Selected");
+		validDoctor.setVisible(false);
+		
+		ChoiceBox<String> docType = new ChoiceBox<>();
+		docType.getItems().addAll("Family Medicine", "Internal Medicine", "Pediatrics", "Gynecology", "Emergency Medicine", "Surgery", "Psychiatry", "Cardiology", "Dermatology", "Radiology");
+		docType.setValue("Family Medicine");
+		//creates a string object that can be changed in lambda functions unlike a normal variable
+		StringProperty curType = new SimpleStringProperty("Family Medicine");
+		
+		ListView<String> doctors = new ListView<>();
+		doctors.setMaxSize(200, 200);
+		//sets it so that only one item can be selected from the list view at a time
+		doctors.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+		
+		try (BufferedReader reader = new BufferedReader(new FileReader(Path + "doctorDetails.txt"))) {
+			doctors.getItems().clear();
+			
+	        String line;
+	        String type = docType.getValue();
+
+	        while ((line = reader.readLine()) != null) {
+
+	        	//-1 in line.split() sets the size of the array to be positive
+	            String[] columns = line.split("\t", -1);
+
+	            String docId = columns[0];
+	            String docName = columns[1];
+	            String docSpecialty = columns[3];
+	            
+	            if (docSpecialty.equals(type)) {
+	            	doctors.getItems().add(docId + "\t" + docName);
+	            }
+	        }
+	        
+		} catch (IOException e) {
+			 e.printStackTrace();
+		}
+		
+		
+		//resets names in doctors when docType is changed
+		docType.setOnAction(_ -> {
+			String newType = docType.getValue();
+			
+			if (!newType.equals(curType.get())) {
+				
+				try (BufferedReader reader = new BufferedReader(new FileReader(Path + "doctorDetails.txt"))) {
+					doctors.getItems().clear();
+					
+			        String line;
+			        String type = docType.getValue();
+	
+			        while ((line = reader.readLine()) != null) {
+	
+			        	//-1 in line.split() sets the size of the array to be positive
+			            String[] columns = line.split("\t", -1);
+	
+			            String docId = columns[0];
+			            String docName = columns[1];
+			            String docSpecialty = columns[3];
+			            
+			            if (docSpecialty.equals(type)) {
+			            	doctors.getItems().add(docId + "\t" + docName);
+			            }
+			            
+			        }
+			        curType.set(newType);
+			        
+				} catch (IOException e) {
+						e.printStackTrace();
+				}
+				
+			}
+		});
+		
+		
+		Button selectDoc = new Button("Confirm");
+		selectDoc.setOnMouseClicked((new EventHandler<MouseEvent>() {
+			public void handle (MouseEvent event) {
+				String selected = doctors.getSelectionModel().getSelectedItem();
+				
+				if(selected == null) {
+					validDoctor.setVisible(true);
+				
+				} else {
+					int docId = Integer.parseInt(selected.split("\t", -1)[0].trim());
+					primaryStage.setScene(appointmentSelect(primaryStage, Path, docId, patientId, backScene));
+					
+				}
+			}
+		}));
+		
+		//returns to the patient home screen
+		Button backButton = new Button("Back");
+		backButton.setOnMouseClicked((new EventHandler<MouseEvent>() {
+			public void handle (MouseEvent event) {
+				primaryStage.setScene(backScene.get());
+			}
+		}));
+		
+		
+		
+		viewDoctors.add(docType, 1, 1);
+		viewDoctors.add(doctors, 2, 2);
+		viewDoctors.add(docLabel,0, 1);
+		viewDoctors.add(selectDoc, 3, 6);
+		viewDoctors.add(validDoctor, 4, 6);
+		viewDoctors.add(backButton, 0, 6);
+		
+		
+		return scene;
+		
+	}
+	
+			
+	private static Scene appointmentSelect(Stage primaryStage, String Path, int docId, int patientId, Supplier<Scene> backScene) {
+		GridPane viewTimes = new GridPane();
+		Scene scene = new Scene(viewTimes);
+		DatePicker datePicker = new DatePicker(LocalDate.now());
+		//dates in the past cannot be picked
+		datePicker.setDayCellFactory(_ -> new DateCell() {
+			@Override
+			public void updateItem(LocalDate item, boolean empty) {
+				super.updateItem(item, empty);
+				setDisable(empty || item.isBefore(LocalDate.now()));
+			}
+		});
+		String[] times = {"8:00am", "8:30am", "9:00am", "9:30am", "10:00am", "10:30am", "11:00am", "11:30am", "12:00pm", "12:30pm", "1:00pm", "1:30pm", "2:00pm", "2:30pm", "3:00pm", "3:30pm", "4:00pm"};
+		Text message = new Text("");
+		
+		ListView<String> appointments = new ListView<>();
+		appointments.setMaxSize(200, 200);
+		//sets it so that only one item can be selected from the list view at a time
+		appointments.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+		
+		//shows every time slot except the ones this doctor already has booked on the chosen date
+		Runnable refresh = () -> {
+			LocalDate date = datePicker.getValue();
+			appointments.getItems().setAll(times);
+			if (date != null) {
+				appointments.getItems().removeAll(bookedTimes(Path, docId, date));
+			}
+		};
+		refresh.run();
+		datePicker.setOnAction(_ -> refresh.run());
+		
+		
+		Button selectTime = new Button("Confirm");
+		selectTime.setOnMouseClicked((new EventHandler<MouseEvent>() {
+			public void handle (MouseEvent event) {
+				String time = appointments.getSelectionModel().getSelectedItem();
+				LocalDate date = datePicker.getValue();
+				
+				if (time == null || date == null) {
+					message.setText("Please choose a date and a time");
+				}
+				else if (bookAppointment(Path, docId, patientId, date, time)) {
+					//booked, go back to the patient home screen where it now shows up
+					primaryStage.setScene(backScene.get());
+				}
+				else {
+					message.setText("That time is no longer available");
+					refresh.run();
+				}
+			}
+		}));
+		
+		//returns to the doctor list
+		Button backButton = new Button("Back");
+		backButton.setOnMouseClicked((new EventHandler<MouseEvent>() {
+			public void handle (MouseEvent event) {
+				primaryStage.setScene(doctorSelect(primaryStage, Path, patientId, backScene));
+			}
+		}));
+		
+
+		viewTimes.add(datePicker, 0, 0);
+		viewTimes.add(appointments, 2, 2);
+		viewTimes.add(selectTime, 3, 6);
+		viewTimes.add(message, 2, 6);
+		viewTimes.add(backButton, 0, 6);
+		
+		return scene;
+	}
+	
 
 	//text for one row of the appointment lists
 	private static ListCell<Appointment> appointmentCell(Map<Integer, String> doctors) {
