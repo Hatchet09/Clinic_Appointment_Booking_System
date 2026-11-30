@@ -2,11 +2,8 @@
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.BufferedReader;
-import java.time.LocalDate;
-import java.time.chrono.Chronology;
 import javafx.application.Application;
 import javafx.event.EventHandler;
-import javafx.scene.control.DatePicker;
 import javafx.scene.control.PasswordField;
 import javafx.geometry.Pos;
 import javafx.stage.Stage;
@@ -41,19 +38,6 @@ public class Main extends Application {
 	
 
 	
-	//creates initial doctor view
-	//View their daily and weekly schedule and Consult patient details for an upcoming appointment
-	private Scene initializeDoctor(Stage primaryStage,String Path){
-		GridPane docSetup = new GridPane();
-		Scene scene = new Scene(docSetup);
-		DatePicker datePicker = new DatePicker(LocalDate.now());
-		Chronology date = datePicker.getChronology();
-		docSetup.setMinSize(400, 200); 
-		docSetup.setAlignment(Pos.TOP_CENTER);
-		docSetup.add(datePicker, 0,6);
-		return scene;
-	}
-
 	
 	
 	
@@ -94,7 +78,8 @@ public class Main extends Application {
 					   					() -> initializeLog(primaryStage, Path)));
 					   			break;
 					   		case("Doctor"):
-					   			primaryStage.setScene(initializeDoctor(primaryStage, Path));
+					   			primaryStage.setScene(DoctorDashboard.create(Path, userField.getText(), 
+					   					() -> primaryStage.setScene(initializeLog(primaryStage, Path))));
 					   			break;
 					   		case("Admin"):
 					   			primaryStage.setScene(AdminView.registerView(primaryStage, Path, 
