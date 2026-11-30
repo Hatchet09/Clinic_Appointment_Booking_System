@@ -100,15 +100,19 @@
 					   } else if (verify(userField.getText(),userType.getValue(),Path) == true){
 						   passField.setText("");
 						   userField.setText("");
-						   text4.setText("Account Aleady Exsits");
+						   text4.setText("Account Aleady Exists");
 						   text4.setVisible(true);
 					   
 					   
 					   } else {
-						   register(userField.getText(),passField.getText(),userType.getValue(),docType.getValue(),Path );
+						   Boolean maxHit = register(userField.getText(),passField.getText(),userType.getValue(),docType.getValue(),Path);
 						   passField.setText("");
 						   userField.setText("");
 						     
+						   if (maxHit) {
+							   text4.setText("Cannot Exceed Max Number of Users of this Type ");
+							   text4.setVisible(true);
+						   }
 					   }
 				   }
 			}));
@@ -489,24 +493,42 @@
 		
 		
 		//prints to the file to save the information given when registering
-		private static void register(String username, String password, String user, String specialty,String Path) {
+		private static boolean register(String username, String password, String user, String specialty,String Path) {
 			
 			Path filePath = FileSystems.getDefault().getPath(Path, user.toLowerCase()+ "Details.txt");
 			try (Stream<String> lines = Files.lines(filePath)) {
 				
 				int num = Math.toIntExact(lines.count())+1;
+				
 				if (user.equals("Doctor")){
-					Files.writeString(filePath,"\n"+num+"\t"+username+"\t"+password+"\t"+specialty,StandardOpenOption.APPEND);
-				
+					
+					//checks to make sure there is less than 50 doctors before adding another doctor
+					if (num < 50) {
+						Files.writeString(filePath,"\n"+num+"\t"+username+"\t"+password+"\t"+specialty,StandardOpenOption.APPEND);
+						return true;
+						
+					} else {
+						return false;
+					}
+						
 				} else {
-					Files.writeString(filePath,"\n"+num+"\t"+username+"\t"+password ,StandardOpenOption.APPEND);
-				
+					
+					//checks to make sure there is less than 500 patients before adding another patient
+					if (num < 500) {
+						Files.writeString(filePath,"\n"+num+"\t"+username+"\t"+password ,StandardOpenOption.APPEND);
+						return true;
+						
+					} else {
+						return false;
+					}
+					
 				}
 				
 			} catch (IOException e) {
 	            e.printStackTrace();
 	        }
 			
+			return true;
 		}
 	
 		
