@@ -213,10 +213,14 @@ public class PatientView {
 	
 	private static Scene doctorSelect(Stage primaryStage, String Path, int patientId, Supplier<Scene> backScene) {
 		GridPane viewDoctors = new GridPane();
+		viewDoctors.setHgap(15);
+		viewDoctors.setVgap(10);
+		viewDoctors.setPadding(new Insets(20));
+		viewDoctors.setMinSize(400, 200);
+		viewDoctors.setAlignment(Pos.TOP_CENTER);
+		
 		Scene scene = new Scene(viewDoctors);
 		Text docLabel = new Text("Specialty");
-		Text validDoctor = new Text("No Doctor Selected");
-		validDoctor.setVisible(false);
 		
 		ChoiceBox<String> docType = new ChoiceBox<>();
 		docType.getItems().addAll("Family Medicine", "Internal Medicine", "Pediatrics", "Gynecology", "Emergency Medicine", "Surgery", "Psychiatry", "Cardiology", "Dermatology", "Radiology");
@@ -291,18 +295,15 @@ public class PatientView {
 		
 		
 		Button selectDoc = new Button("Confirm");
+		selectDoc.disableProperty().bind(doctors.getSelectionModel().selectedItemProperty().isNull());
+		
 		selectDoc.setOnMouseClicked((new EventHandler<MouseEvent>() {
 			public void handle (MouseEvent event) {
 				String selected = doctors.getSelectionModel().getSelectedItem();
 				
-				if(selected == null) {
-					validDoctor.setVisible(true);
-				
-				} else {
-					int docId = Integer.parseInt(selected.split("\t", -1)[0].trim());
-					primaryStage.setScene(appointmentSelect(primaryStage, Path, docId, patientId, backScene));
+				int docId = Integer.parseInt(selected.split("\t", -1)[0].trim());
+				primaryStage.setScene(appointmentSelect(primaryStage, Path, docId, patientId, backScene));
 					
-				}
 			}
 		}));
 		
@@ -315,13 +316,14 @@ public class PatientView {
 		}));
 		
 		
+		viewDoctors.add(docLabel,0, 0);
+		viewDoctors.add(docType, 1, 0);
 		
-		viewDoctors.add(docType, 1, 1);
-		viewDoctors.add(doctors, 2, 2);
-		viewDoctors.add(docLabel,0, 1);
-		viewDoctors.add(selectDoc, 3, 6);
-		viewDoctors.add(validDoctor, 4, 6);
-		viewDoctors.add(backButton, 0, 6);
+		viewDoctors.add(doctors, 0, 1, 2, 1);
+		
+		viewDoctors.add(selectDoc, 0, 2);
+		
+		viewDoctors.add(backButton, 0, 3);
 		
 		
 		return scene;
@@ -331,6 +333,12 @@ public class PatientView {
 			
 	private static Scene appointmentSelect(Stage primaryStage, String Path, int docId, int patientId, Supplier<Scene> backScene) {
 		GridPane viewTimes = new GridPane();
+		viewTimes.setHgap(15);
+		viewTimes.setVgap(10);
+		viewTimes.setPadding(new Insets(20));
+		viewTimes.setMinSize(400, 200);
+		viewTimes.setAlignment(Pos.TOP_CENTER);
+		
 		Scene scene = new Scene(viewTimes);
 		DatePicker datePicker = new DatePicker(LocalDate.now());
 		//dates in the past cannot be picked
@@ -342,7 +350,9 @@ public class PatientView {
 			}
 		});
 		String[] times = {"8:00am", "8:30am", "9:00am", "9:30am", "10:00am", "10:30am", "11:00am", "11:30am", "12:00pm", "12:30pm", "1:00pm", "1:30pm", "2:00pm", "2:30pm", "3:00pm", "3:30pm", "4:00pm"};
-		Text message = new Text("");
+		
+		Text dateLabel = new Text("Select Appointment Date");
+		Text timeLabel = new Text("Select Appointment Time");
 		
 		ListView<String> appointments = new ListView<>();
 		appointments.setMaxSize(200, 200);
@@ -362,21 +372,19 @@ public class PatientView {
 		
 		
 		Button selectTime = new Button("Confirm");
+		
+		//disables the use of the button if no option is selected
+		selectTime.disableProperty().bind(appointments.getSelectionModel().selectedItemProperty().isNull());
+		
+		
 		selectTime.setOnMouseClicked((new EventHandler<MouseEvent>() {
 			public void handle (MouseEvent event) {
 				String time = appointments.getSelectionModel().getSelectedItem();
 				LocalDate date = datePicker.getValue();
 				
-				if (time == null || date == null) {
-					message.setText("Please choose a date and a time");
-				}
-				else if (bookAppointment(Path, docId, patientId, date, time)) {
+				if (bookAppointment(Path, docId, patientId, date, time)) {
 					//booked, go back to the patient home screen where it now shows up
 					primaryStage.setScene(backScene.get());
-				}
-				else {
-					message.setText("That time is no longer available");
-					refresh.run();
 				}
 			}
 		}));
@@ -389,12 +397,15 @@ public class PatientView {
 			}
 		}));
 		
-
-		viewTimes.add(datePicker, 0, 0);
-		viewTimes.add(appointments, 2, 2);
-		viewTimes.add(selectTime, 3, 6);
-		viewTimes.add(message, 2, 6);
-		viewTimes.add(backButton, 0, 6);
+		viewTimes.add(dateLabel, 0, 0);
+		viewTimes.add(datePicker, 0, 1);
+		
+		viewTimes.add(timeLabel, 0, 2);
+		viewTimes.add(appointments, 0, 3);
+		
+		viewTimes.add(selectTime, 0, 4);
+		
+		viewTimes.add(backButton, 0, 5);
 		
 		return scene;
 	}
