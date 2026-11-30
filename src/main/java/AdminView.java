@@ -21,7 +21,8 @@
 	import javafx.scene.control.DateCell;
 	import javafx.scene.control.DatePicker;
 	import javafx.scene.control.ListView;
-	import javafx.scene.control.TextField;
+import javafx.scene.control.SelectionMode;
+import javafx.scene.control.TextField;
 	import javafx.scene.input.MouseEvent;
 	import javafx.scene.layout.GridPane;
 	import javafx.scene.text.Text;
@@ -374,10 +375,30 @@
 			Text text3 = new Text("Time (HH:MM)(am/pm)");
 			text5.setVisible(false);
 			
-			
 			String[] oldApp = Appointment.split("\t");
-			TextField textField1 = new TextField(oldApp[2]);
-			TextField textField2 = new TextField(oldApp[3]);
+			
+			String[] times = {"8:00am", "8:30am", "9:00am", "9:30am", "10:00am", "10:30am", "11:00am", "11:30am", "12:00pm", "12:30pm", 
+					"1:00pm", "1:30pm", "2:00pm", "2:30pm", "3:00pm", "3:30pm", "4:00pm"};
+			
+			ListView<String> timePicker = new ListView();
+			timePicker.setMaxSize(200, 200);
+			timePicker.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+			
+			//sets appointment time options to always be the given times in array times
+			timePicker.getItems().setAll(times);
+			
+			DatePicker datePicker = new DatePicker(LocalDate.now());
+			
+			//sets it so you can only select dates that are today or later
+			datePicker.setDayCellFactory(_ -> new DateCell() {
+				@Override
+				public void updateItem(LocalDate item, boolean empty) {
+					super.updateItem(item, empty);
+					setDisable(empty || item.isBefore(LocalDate.now()));
+				}
+			});
+			
+			
 			Text spacer = new Text("  ");
 			
 			Button backButton = new Button("Back");
@@ -392,11 +413,15 @@
 			save.setOnMouseClicked((new EventHandler<MouseEvent>() {
 				@Override
 				public void handle(MouseEvent arg0) {
-					if (textField1.getText().matches("\\d{4}-(1[0-2]|[1-9])-(0[1-9]|(1|2)[0-9]|3[0-1])")&& textField2.getText().matches("(([8-9]|1[0-1]):(00|30)(am|AM))|((((12|[1-3]):(00|30))|(4:00))(pm|PM))")) {
+					if (datePicker.getValue() != null && timePicker.getSelectionModel().selectedItemProperty() != null) {
 						
 						boolean found = false;
 						Path filePath = FileSystems.getDefault().getPath(Path, "appointments.txt");
-						String newApp = oldApp[0] + '\t' + oldApp[1] +'\t'+textField1.getText()+'\t'+textField2.getText().toLowerCase();
+						
+						String time = timePicker.getSelectionModel().getSelectedItem();
+						String date = datePicker.getValue().toString();
+						
+						String newApp = oldApp[0] + '\t' + oldApp[1] + '\t' + datePicker +'\t'+timePicker;
 						
 						try (BufferedReader br = new BufferedReader(new FileReader(Path + "\\appointments.txt"))) {
 				            
@@ -408,8 +433,6 @@
 				            	String[] columnB = newApp.split("\t");
 				            	
 				                if(columnB[0].equals(columnA[2]) && columnB[2].equals(columnA[2]) && columnB[3].equals(columnA[3])){
-				                		textField1.clear();
-				                		textField2.clear();
 				                		text5.setText("Appointment Exists: Try Again");
 				                		found = true;
 				                		break;
@@ -432,8 +455,7 @@
 						
 						
 					} else {
-						textField1.clear();
-						textField2.clear();
+						text5.setText("Error: Please Try Again");
 						text5.setVisible(true);
 					}
 				}
@@ -447,9 +469,9 @@
 			adminSetup.add(spacer, 2, 0);
 			adminSetup.add(text4, 3, 0);
 			adminSetup.add(text5, 3, 6);
-			adminSetup.add(textField1, 3, 3);
+			adminSetup.add(datePicker, 3, 3);
 			adminSetup.add(text2, 4, 3);
-			adminSetup.add(textField2, 3, 4);
+			adminSetup.add(timePicker, 3, 4);
 			adminSetup.add(save, 3, 5);
 			adminSetup.add(text3, 4, 4);
 			adminSetup.add(backButton, 3, 7);
