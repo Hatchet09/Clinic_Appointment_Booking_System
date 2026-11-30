@@ -58,6 +58,11 @@ public class PatientView {
 	private PatientView() {
 	}
 
+	
+	// ------------------------------------------------------
+	//  Scenes
+	//------------------------------------------------------
+	
 	//the patient home screen shown after logging in
 	//bookScene gives the doctor select screen and logoutScene gives the login screen
 	public static Scene dashboard(Stage primaryStage, String Path, int patientId, Supplier<Scene> logoutScene) {
@@ -410,6 +415,11 @@ public class PatientView {
 		return scene;
 	}
 	
+	
+	
+	// ------------------------------------------------------
+	//  Helper Methods
+	//------------------------------------------------------
 
 	//text for one row of the appointment lists
 	private static ListCell<Appointment> appointmentCell(Map<Integer, String> doctors) {
