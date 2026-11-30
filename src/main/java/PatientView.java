@@ -30,23 +30,11 @@ import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import javafx.scene.text.Text;
 
-/**
- * Patient section of the clinic booking system.
- *
- * Covers the patient requirements from Main.initializePatient:
- *  - manage their personal profile (username / password)
- *  - go to browse doctors by specialty and book an appointment
- *  - view upcoming and past appointments
- *  - cancel an upcoming appointment
- *
- * Data is stored in the tab separated files in /data:
- *  patientDetails.txt : id  name  password
- *  doctorDetails.txt  : id  name  password  specialty
- *  appointments.txt   : doctorId  patientId  yyyy-MM-dd  time (e.g. 10:00am)
- *
- * Path is the data folder path and must end with a file separator,
- * the same way Main uses it.
- */
+//Patient screens and the appointment file methods
+//Path is the data folder and has to end with a slash, same as in Main
+//patientDetails.txt: id, name, password
+//doctorDetails.txt: id, name, password, specialty
+//appointments.txt: doctorId, patientId, date, time
 public class PatientView {
 
 	private static final String PATIENT_FILE = "patientDetails.txt";
@@ -61,16 +49,8 @@ public class PatientView {
 	private PatientView() {
 	}
 
-	// ------------------------------------------------------------------
-	// Scenes
-	// ------------------------------------------------------------------
-
-	/**
-	 * The patient home screen shown after a patient logs in.
-	 *
-	 * @param bookScene   gives the first booking screen (doctor select)
-	 * @param logoutScene gives the login screen
-	 */
+	//the patient home screen shown after logging in
+	//bookScene gives the doctor select screen and logoutScene gives the login screen
 	public static Scene dashboard(Stage primaryStage, String Path, int patientId,
 			Supplier<Scene> bookScene, Supplier<Scene> logoutScene) {
 
@@ -100,7 +80,7 @@ public class PatientView {
 		past.setPlaceholder(new Text("No past appointments"));
 		upcoming.setPlaceholder(new Text("No upcoming appointments"));
 
-		// reloads both lists from the file
+		//reloads both lists from the file
 		Runnable refresh = () -> {
 			LocalDate today = LocalDate.now();
 			List<Appointment> mine = loadAppointments(Path, patientId);
@@ -169,7 +149,7 @@ public class PatientView {
 		return scene;
 	}
 
-	/** Lets the patient change their username and / or password. */
+	//lets the patient change their username and password
 	private static Scene profileScene(Stage primaryStage, String Path, int patientId, Supplier<Scene> backScene) {
 		GridPane grid = new GridPane();
 		grid.setHgap(10);
@@ -221,7 +201,7 @@ public class PatientView {
 		return scene;
 	}
 
-	/** One row of the appointment lists, e.g. "2026-08-01  10:00am  -  Dr. Sam Forst (Family Medicine)". */
+	//text for one row of the appointment lists
 	private static ListCell<Appointment> appointmentCell(Map<Integer, String> doctors) {
 		return new ListCell<>() {
 			@Override
@@ -237,11 +217,7 @@ public class PatientView {
 		};
 	}
 
-	// ------------------------------------------------------------------
-	// Data access (shared with Main's booking screens)
-	// ------------------------------------------------------------------
-
-	/** Time slots already taken for this doctor on this date. */
+	//times this doctor already has booked on this date
 	public static List<String> bookedTimes(String Path, int doctorId, LocalDate date) {
 		List<String> taken = new ArrayList<>();
 		for (String[] row : readRows(Path + APPOINTMENT_FILE)) {
@@ -253,11 +229,7 @@ public class PatientView {
 		return taken;
 	}
 
-	/**
-	 * Saves a new appointment.
-	 *
-	 * @return false if the doctor already has that slot (nothing is saved)
-	 */
+	//saves a new appointment, returns false if the doctor already has that time
 	public static boolean bookAppointment(String Path, int doctorId, int patientId, LocalDate date, String time) {
 		if (bookedTimes(Path, doctorId, date).contains(time)) {
 			return false;
@@ -267,7 +239,7 @@ public class PatientView {
 		return writeRows(Path + APPOINTMENT_FILE, rows);
 	}
 
-	/** Removes one appointment from the file. */
+	//removes one appointment from the file
 	private static boolean cancelAppointment(String Path, Appointment target) {
 		List<String[]> rows = readRows(Path + APPOINTMENT_FILE);
 		for (int i = 0; i < rows.size(); i++) {
@@ -283,7 +255,7 @@ public class PatientView {
 		return false;
 	}
 
-	/** Every appointment that belongs to this patient. */
+	//gets all of this patient's appointments
 	private static List<Appointment> loadAppointments(String Path, int patientId) {
 		List<Appointment> result = new ArrayList<>();
 		for (String[] r : readRows(Path + APPOINTMENT_FILE)) {
@@ -296,14 +268,14 @@ public class PatientView {
 							LocalDate.parse(r[2].trim()), r[3].trim()));
 				}
 			} catch (NumberFormatException | DateTimeParseException e) {
-				// skip a bad line rather than crash the whole screen
+				//bad line in the file, skip it
 				System.err.println("Skipping bad appointment line: " + String.join("\t", r));
 			}
 		}
 		return result;
 	}
 
-	/** doctor id -> "Dr. Name (Specialty)" */
+	//doctor id mapped to Dr. Name (Specialty)
 	private static Map<Integer, String> loadDoctors(String Path) {
 		Map<Integer, String> map = new HashMap<>();
 		for (String[] r : readRows(Path + DOCTOR_FILE)) {
@@ -313,7 +285,7 @@ public class PatientView {
 			try {
 				map.put(Integer.parseInt(r[0].trim()), "Dr. " + r[1] + " (" + r[3] + ")");
 			} catch (NumberFormatException e) {
-				// ignore bad line
+				//bad line, skip it
 			}
 		}
 		return map;
@@ -328,11 +300,7 @@ public class PatientView {
 		return "Patient";
 	}
 
-	/**
-	 * Changes the patient's username and optionally password.
-	 *
-	 * @return an error message, or null if it worked
-	 */
+	//changes the username and password, gives back an error message or null if it worked
 	private static String updateProfile(String Path, int patientId, String newName, String newPass,
 			String confirmPass) {
 		if (newName.isEmpty()) {
@@ -370,10 +338,6 @@ public class PatientView {
 		return writeRows(Path + PATIENT_FILE, rows) ? null : "Could not save changes";
 	}
 
-	// ------------------------------------------------------------------
-	// File helpers
-	// ------------------------------------------------------------------
-
 	private static List<String[]> readRows(String file) {
 		List<String[]> rows = new ArrayList<>();
 		try {
@@ -388,7 +352,7 @@ public class PatientView {
 		return rows;
 	}
 
-	/** Writes rows back in the same format the rest of the app uses (no trailing new line). */
+	//writes the rows back like the other files are saved (no new line at the end)
 	private static boolean writeRows(String file, List<String[]> rows) {
 		List<String> lines = new ArrayList<>();
 		for (String[] r : rows) {
