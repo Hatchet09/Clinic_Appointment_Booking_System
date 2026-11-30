@@ -37,7 +37,7 @@ import javafx.scene.text.Text;
 public class Main extends Application {
 	@Override
 	public void start(Stage primaryStage) {
-		String Path = "C:\\Users\\ahh\\eclipse\\workspace\\3220\\src\\application\\";
+		String Path = "data/";
 		try {
 			Scene scene = initializeLog(primaryStage,Path);
 			scene.getStylesheets().add(getClass().getResource("application.css").toExternalForm());
