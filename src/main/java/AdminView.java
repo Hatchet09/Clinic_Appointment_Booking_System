@@ -152,6 +152,7 @@
 			GridPane adminSetup = new GridPane();
 			Scene scene = new Scene(adminSetup);
 			ListView<String> appointments = new ListView<>();
+			appointments.setMaxSize(200, 200);
 			appointments.setDisable(true);
 			appointments.setVisible(false);
 			
@@ -171,6 +172,8 @@
 			
 			
 			Button delete = new Button("Delete");
+			delete.disableProperty().bind(appointments.getSelectionModel().selectedItemProperty().isNull());
+			
 			
 			delete.setOnMouseClicked((new EventHandler<MouseEvent>() {
 				@Override
@@ -191,10 +194,10 @@
 			}));
 			
 			Button edit = new Button("Edit");
+			edit.disableProperty().bind(appointments.getSelectionModel().selectedItemProperty().isNull());
 			
-			edit.setDisable(true);
+			
 			edit.setVisible(false);
-			delete.setDisable(true);
 			delete.setVisible(false);
 			
 			
@@ -220,7 +223,10 @@
 		        appointments.setVisible(true);
 		        appointments.setDisable(false);
 		        
+		        edit.setVisible(true);
+		        delete.setVisible(true);
 		        
+		        //refreshes the variables in appointments when doctor is changed
 		        try (BufferedReader br = new BufferedReader(new FileReader(Path + "\\appointments.txt"))) {
 		        	LocalDate selected = datePicker.getValue();
 		        	String line;
@@ -282,11 +288,6 @@
 			
 			datePicker.setOnAction(_ -> {
 			    LocalDate selected = datePicker.getValue();
-			    delete.setVisible(true);
-		        delete.setDisable(false);
-		        
-		        edit.setVisible(true);
-		        edit.setDisable(false);
 			    
 		        
 		        try (BufferedReader br = new BufferedReader(new FileReader(Path + "\\appointments.txt"))) {
