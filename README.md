@@ -234,7 +234,7 @@ This is an educational desktop prototype, not a production medical records syste
 
 The AI model Claude was used to write the code for the visual positioning of elements of JavaFx in the files PatientView.java & DoctorDashboard.java in the functions dashboard() and profileScene() & create() at the end of each function to setup the positions of elements on the gridpane.
 
-Justification: The use of AI in this segment was done because when starting out the design on this project we found that making the visual setup ourselves was time consuming and tedious as it required us repeatedly booting up the program and navigating to the given window until it reached a state we were satisfied with. Therefore AI was used to speed up the setup of the visual design so we could spend more time refining our implementation. 
+Justification: The use of AI in this segment was done because when starting out the design on this project we found that making the visual setup ourselves was time consuming and tedious as it required us repeatedly booting up the program and navigating to the given window until it reached a state we were satisfied with. Therefore, AI was used to speed up the setup of the visual design so we could spend more time refining our implementation. 
 
 ---
 
