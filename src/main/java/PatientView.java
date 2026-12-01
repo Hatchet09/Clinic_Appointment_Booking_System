@@ -150,6 +150,7 @@ public class PatientView {
 		Button logoutButton = new Button("Logout");
 		logoutButton.setOnAction(_ -> primaryStage.setScene(logoutScene.get()));
 
+		//Claude AI model used to generate following code for visual setup
 		grid.add(welcome, 0, 0, 2, 1);
 		grid.add(upcomingLabel, 0, 1);
 		grid.add(upcoming, 0, 2, 2, 1);
@@ -160,6 +161,7 @@ public class PatientView {
 		grid.add(profileButton, 1, 3);
 		grid.add(message, 0, 6, 2, 1);
 		grid.add(logoutButton, 0, 7);
+		//end of ai generated code
 
 		return scene;
 	}
@@ -201,6 +203,7 @@ public class PatientView {
 		Button backButton = new Button("Back");
 		backButton.setOnAction(_ -> primaryStage.setScene(backScene.get()));
 
+		//Claude AI model used to generate following code for visual setup
 		grid.add(title, 0, 0, 2, 1);
 		grid.add(nameLabel, 0, 1);
 		grid.add(nameField, 1, 1);
@@ -212,7 +215,8 @@ public class PatientView {
 		grid.add(saveButton, 1, 5);
 		grid.add(message, 0, 6, 2, 1);
 		grid.add(backButton, 0, 7);
-
+		//end of ai generated code
+		
 		return scene;
 	}
 	
@@ -355,7 +359,8 @@ public class PatientView {
 				setDisable(empty || item.isBefore(LocalDate.now()));
 			}
 		});
-		String[] times = {"8:00am", "8:30am", "9:00am", "9:30am", "10:00am", "10:30am", "11:00am", "11:30am", "12:00pm", "12:30pm", "1:00pm", "1:30pm", "2:00pm", "2:30pm", "3:00pm", "3:30pm", "4:00pm"};
+		String[] times = {"8:00am", "8:30am", "9:00am", "9:30am", "10:00am", "10:30am", "11:00am", "11:30am",
+				"12:00pm", "12:30pm", "1:00pm", "1:30pm", "2:00pm", "2:30pm", "3:00pm", "3:30pm", "4:00pm"};
 		
 		Text dateLabel = new Text("Select Appointment Date");
 		Text timeLabel = new Text("Select Appointment Time");
