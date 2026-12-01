@@ -10,7 +10,8 @@ A JavaFX desktop application that connects patients, doctors and administrators 
 
 ## Contributors
 
-By: [Jack Hatch](https://github.com/Hatchet09), [Truman Lopes](https://github.com/ZendorTheLegend), [Joey Peacock](https://github.com/joeypeacock), [Lucas Hoogstra](https://github.com/LucasH-uwin)
+By: [Jack Hatch](https://github.com/Hatchet09), [Truman Lopes](https://github.com/ZendorTheLegend), [Joey Peacock](https://github.com/joeypeacock), [Lucas Hoogstra](https://github.com/LucasH-uwin) 
+(Group 4)
 
 ## Features
 
