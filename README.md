@@ -229,6 +229,12 @@ For a repeatable conflict-prevention test, book a slot using a test patient, ret
 
 This is an educational desktop prototype, not a production medical records system. Local text files and the current credential handling are not suitable for real patient information. Future improvements could include password hashing, a database with transactional booking constraints, stronger input validation, automated integration tests and consistent interface styling.
 
+## AI Disclosure
+
+The AI model Claude was used to write the code for the visual positioning of elements of JavaFx in the files PatientView.java & DoctorDashboard.java in the functions dashboard() and profileScene() & create() at the end of each function to setup the positions of elements on the gridpane.
+
+Justification: The use of AI in this segment was done because when starting out the design on this project we found that making the visual setup ourselves was time consuming and tedious as it required us repeatedly booting up the program and navigating to the given window until it reached a state we were satisfied with. Therefore AI was used to speed up the setup of the visual design so we could spend more time refining our implementation. 
+
 ---
 
 Developed collaboratively as a software development course project.
