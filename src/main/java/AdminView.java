@@ -207,7 +207,7 @@ import javafx.scene.control.TextField;
 			
 			
 			ComboBox<String> docNames = new ComboBox<>();
-			try (BufferedReader br = new BufferedReader(new FileReader(Path + "\\doctorDetails.txt"))) {
+			try (BufferedReader br = new BufferedReader(new FileReader(Path + "doctorDetails.txt"))) {
 	            String line;
 	
 	            while ((line = br.readLine()) != null) {
@@ -232,7 +232,7 @@ import javafx.scene.control.TextField;
 		        delete.setVisible(true);
 		        
 		        //refreshes the variables in appointments when doctor is changed
-		        try (BufferedReader br = new BufferedReader(new FileReader(Path + "\\appointments.txt"))) {
+		        try (BufferedReader br = new BufferedReader(new FileReader(Path + "appointments.txt"))) {
 		        	LocalDate selected = datePicker.getValue();
 		        	String line;
 		        	appointments.getItems().clear();
@@ -295,7 +295,7 @@ import javafx.scene.control.TextField;
 			    LocalDate selected = datePicker.getValue();
 			    
 		        
-		        try (BufferedReader br = new BufferedReader(new FileReader(Path + "\\appointments.txt"))) {
+		        try (BufferedReader br = new BufferedReader(new FileReader(Path + "appointments.txt"))) {
 		        	String line;
 		        	appointments.getItems().clear();
 		        	String docName = docNames.getValue();
@@ -423,7 +423,7 @@ import javafx.scene.control.TextField;
 						
 						String newApp = oldApp[0] + '\t' + oldApp[1] + '\t' + datePicker +'\t'+timePicker;
 						
-						try (BufferedReader br = new BufferedReader(new FileReader(Path + "\\appointments.txt"))) {
+						try (BufferedReader br = new BufferedReader(new FileReader(Path + "appointments.txt"))) {
 				            
 							String line;
 				            
