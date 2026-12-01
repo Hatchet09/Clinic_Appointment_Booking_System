@@ -1,6 +1,6 @@
 # Clinic Appointment Booking System
 
-![Java](https://img.shields.io/badge/Java-25-orange) ![JavaFX](https://img.shields.io/badge/JavaFX-21.0.5-blue) ![Maven](https://img.shields.io/badge/Build-Maven-C71A36) ![Platform](https://img.shields.io/badge/Tested-macOS-lightgrey)
+![Java](https://img.shields.io/badge/Java-25-orange) ![JavaFX](https://img.shields.io/badge/JavaFX-21.0.5-blue) ![Maven](https://img.shields.io/badge/Build-Maven-C71A36)
 
 A JavaFX desktop application that connects patients, doctors and administrators through a shared appointment scheduling system. Built as a collaborative software development project, it combines role-based navigation, appointment management and persistent file storage in one application.
 
