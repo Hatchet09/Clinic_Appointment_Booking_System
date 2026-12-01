@@ -8,6 +8,10 @@ A JavaFX desktop application that connects patients, doctors and administrators 
 
 [Features](#features) · [Booking demonstration](#appointment-booking-and-conflict-prevention) · [Screenshots](#application-tour) · [Setup](#getting-started) · [Architecture](#project-structure) · [Testing](#testing-and-development)
 
+## Contributors
+
+By: [Jack Hatch](https://github.com/username1), [Truman Lopes](https://github.com/username2), [Joey Peacock](https://github.com/username3), [Lucas Hoogstra](https://github.com/username4)
+
 ## Features
 
 | Patient | Doctor | Administrator |
