@@ -53,6 +53,7 @@ public class DoctorDashboard {
 
         logoutButton.setOnAction(e -> logout.run());
 
+        //Claude AI model used to generate following code for visual setup
         HBox buttons = new HBox(10, daily, weekly, patient);
         buttons.setAlignment(Pos.CENTER);
 
@@ -66,6 +67,8 @@ public class DoctorDashboard {
         );
 
         return new Scene(layout, 650, 450);
+        //end of ai generated code
+        
     }
 
 private static void loadSchedule(String Path, String username,
