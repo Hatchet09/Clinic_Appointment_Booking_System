@@ -21,8 +21,8 @@
 	import javafx.scene.control.DateCell;
 	import javafx.scene.control.DatePicker;
 	import javafx.scene.control.ListView;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TextField;
+	import javafx.scene.control.SelectionMode;
+	import javafx.scene.control.TextField;
 	import javafx.scene.input.MouseEvent;
 	import javafx.scene.layout.GridPane;
 	import javafx.scene.text.Text;
@@ -527,10 +527,10 @@ import javafx.scene.control.TextField;
 					//checks to make sure there is less than 50 doctors before adding another doctor
 					if (num < 50) {
 						Files.writeString(filePath,"\n"+num+"\t"+username+"\t"+password+"\t"+specialty,StandardOpenOption.APPEND);
-						return true;
+						return false;
 						
 					} else {
-						return false;
+						return true;
 					}
 						
 				} else {
@@ -538,10 +538,10 @@ import javafx.scene.control.TextField;
 					//checks to make sure there is less than 500 patients before adding another patient
 					if (num < 500) {
 						Files.writeString(filePath,"\n"+num+"\t"+username+"\t"+password ,StandardOpenOption.APPEND);
-						return true;
+						return false;
 						
 					} else {
-						return false;
+						return true;
 					}
 					
 				}
@@ -550,7 +550,7 @@ import javafx.scene.control.TextField;
 	            e.printStackTrace();
 	        }
 			
-			return true;
+			return false;
 		}
 	
 		
